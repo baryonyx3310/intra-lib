@@ -23,6 +23,7 @@ public final class IntraShaders {
     @Nullable private static ShaderInstance dissolve;
     @Nullable private static ShaderInstance lens;
     @Nullable private static ShaderInstance fragment;
+    @Nullable private static ShaderInstance interference;
 
     private IntraShaders() {}
 
@@ -34,6 +35,7 @@ public final class IntraShaders {
         load(event, "matter_dissolve", DefaultVertexFormat.NEW_ENTITY, s -> dissolve = s);
         load(event, "spacetime_lens", DefaultVertexFormat.POSITION_TEX_COLOR, s -> lens = s);
         load(event, "quantum_fragment", DefaultVertexFormat.POSITION_TEX_COLOR, s -> fragment = s);
+        load(event, "interference", DefaultVertexFormat.POSITION_TEX_COLOR, s -> interference = s);
     }
 
     private static void load(RegisterShadersEvent event, String name, VertexFormat format, Consumer<ShaderInstance> sink) {
@@ -61,6 +63,10 @@ public final class IntraShaders {
     /** Space-time lens program (only drawn when {@link #lensReady}). */
     @Nullable
     public static ShaderInstance lens() { return lens; }
+
+    /** Screen interference program (samples a {@link SceneCopy}); null when the driver refused it. */
+    @Nullable
+    public static ShaderInstance interference() { return interference; }
 
     public static boolean lensReady() { return lens != null; }
 

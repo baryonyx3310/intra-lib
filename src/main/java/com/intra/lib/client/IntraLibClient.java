@@ -1,6 +1,7 @@
 package com.intra.lib.client;
 
 import com.intra.lib.fx.DissolveRenderer;
+import com.intra.lib.fx.ScreenInterference;
 import com.intra.lib.particle.IntraParticleSpawns;
 import com.intra.lib.render.IntraShaders;
 import net.neoforged.bus.api.IEventBus;
@@ -13,6 +14,8 @@ public final class IntraLibClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(IntraShaders::register);
         modBus.addListener(IntraParticleSpawns::register);
+        modBus.addListener(ScreenInterference::registerLayer);
         NeoForge.EVENT_BUS.addListener(DissolveRenderer::onRenderPlayer);
+        NeoForge.EVENT_BUS.addListener(ScreenInterference::onClientTick);
     }
 }

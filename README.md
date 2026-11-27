@@ -4,7 +4,7 @@ Motor gráfico e de VFX compartilhado pelos mods Intra (NeoForge 1.21.1, Java 21
 É um mod-biblioteca: vai num jar próprio (`intralib-<versão>.jar`), e os mods que o usam declaram dependência
 obrigatória dele.
 
-- **Mod id:** `intralib` · **Pacote:** `com.intra.lib` · **Maven:** `com.intra.lib:intralib:1.0.0`
+- **Mod id:** `intralib` · **Pacote:** `com.intra.lib` · **Maven:** `com.intra.lib:intralib:1.1.0`
 - **Lados:** os dois (os tipos de partícula são um registro sincronizado); todo o resto é só cliente.
 - **Licença:** LGPL-3.0-only.
 
@@ -27,6 +27,7 @@ registra nada disso.
 | `fx` | `DissolveRenderer` + `DissolveSource` / `DissolveState` | Colapso convergente + shader de dissolução do corpo do jogador. Registre uma fonte com `DissolveRenderer.addSource(...)`; `samples(id)` devolve pontos deformados para soltar partículas. |
 | | `CollapseField` | Matemática pura do colapso (testada). |
 | | `QuantumFx` | Sistema de fragmentos quânticos (`absorb`, `emerge`, `flicker`, `stream`; `tick()` a cada tick, `render(...)` em `IntraRenderTypes.FRAGMENT`). Paleta e relógio via `configure(...)`. |
+| | `ScreenInterference` (+ `InterferenceEnvelope`) | Interferência de tela cheia (rasgos horizontais, glitch em blocos, separação RGB, scanlines) sobre o frame pronto. `pulse(intensidade, ticks)`; a lib faz o tick e desenha numa GUI layer própria (`intralib:interference`). Custo zero quando inativa. *(1.1.0)* |
 | | `TunnelFx` | Núcleo que abre em pétalas + túnel em tela cheia (`drawCore`, `tunnel`, `zoomFor`, `openFor`). |
 | `particle` | `IntraParticles`, `IntraParticleSpawns`, `GlowParticle` + `Spark`/`Mote`/`Shard`/`ShockRing` | Partículas aditivas `intralib:spark`, `mote`, `shard`, `shock_ring`, com helpers tipados (`spark`, `mote`, `moteTo`, `shard`, `ring`). |
 | `gui` | `GuiDraw` | Desenho vetorial e pixel art: anéis, setores, discos, linhas, polígonos, painéis escalonados, glows. |
@@ -47,7 +48,7 @@ includeBuild('../caminho/para/Intra Lib')
 
 ```groovy
 dependencies {
-    implementation "com.intra.lib:intralib:1.0.0"
+    implementation "com.intra.lib:intralib:1.1.0"
 }
 ```
 
@@ -66,6 +67,6 @@ Sem composite build: `gradlew publishToMavenLocal` aqui e `mavenLocal()` nos rep
 
 ## Desenvolvimento
 
-- `gradlew build`: compila, roda os testes e gera `build/libs/intralib-1.0.0.jar`.
+- `gradlew build`: compila, roda os testes e gera `build/libs/intralib-1.1.0.jar`.
 - O AT (`META-INF/accesstransformer.cfg`) expõe a textura dos `RenderType` e `EntityRenderer.shadowRadius` para a dissolução.
 - Shaders em `src/main/resources/assets/intralib/shaders/core`; os JSONs referenciam os programas como `intralib:<nome>`.
