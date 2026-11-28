@@ -17,5 +17,7 @@ public final class IntraLibClient {
         modBus.addListener(ScreenInterference::registerLayer);
         NeoForge.EVENT_BUS.addListener(DissolveRenderer::onRenderPlayer);
         NeoForge.EVENT_BUS.addListener(ScreenInterference::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.intra.lib.fx.CameraShake::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.intra.lib.fx.CameraShake::onCameraAngles);
     }
 }
