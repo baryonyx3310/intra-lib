@@ -8,6 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 
 import com.intra.lib.IntraLib;
 
+import com.intra.lib.fx.DissolvePalette;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -98,5 +100,22 @@ public final class IntraRenderTypes {
                         .setLightmapState(RenderStateShard.LIGHTMAP)
                         .setOverlayState(RenderStateShard.OVERLAY)
                         .createCompositeState(true)));
+    }
+
+    private static final Map<String, RenderType> DISSOLVE_PALETTE = new HashMap<>();
+
+    /**
+     * {@link #matterDissolve(ResourceLocation)} with its own energy colours. Each (texture, palette) pair is a
+     * separate render type that uploads the palette when its batch is drawn and restores the default after, so
+     * several mods can dissolve bodies in different colours in the same frame.
+     */
+    public static RenderType matterDissolve(ResourceLocation texture, DissolvePalette palette) {
+        if (palette == null || palette == DissolvePalette.DEFAULT) return matterDissolve(texture);
+        return DISSOLVE_PALETTE.computeIfAbsent(texture + "#" + palette.id(), k -> {
+            RenderType base = matterDissolve(texture);
+            return new RenderType("intralib_matter_dissolve_" + palette.id(), base.format(), base.mode(), base.bufferSize(),
+                    true, false, () -> { base.setupRenderState(); palette.apply(); },
+                    () -> { DissolvePalette.DEFAULT.apply(); base.clearRenderState(); }) {};
+        });
     }
 }

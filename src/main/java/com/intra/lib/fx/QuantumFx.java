@@ -48,6 +48,26 @@ public final class QuantumFx {
      * Sets the palette (primary 55%, secondary 33%, accent 12% of fragments; the accent also tints the far
      * superposition ghosts) and the tick clock that drives shape changes (defaults to an internal counter).
      */
+    /** Colours of one family of fragments (see {@link #withPalette}). */
+    public record Palette(int primary, int secondary, int accent) {}
+
+    /** Palette forced for fragments spawned inside {@link #withPalette}; null = the configured one. */
+    private static Palette active;
+
+    /**
+     * Spawns fragments with their own palette, without touching the configured default (so one mod can use red
+     * fragments while another keeps its own colours): {@code QuantumFx.withPalette(red, () -> QuantumFx.flicker(p, r))}.
+     */
+    public static void withPalette(Palette palette, Runnable spawns) {
+        Palette prev = active;
+        active = palette;
+        try {
+            spawns.run();
+        } finally {
+            active = prev;
+        }
+    }
+
     public static void configure(int primaryRgb, int secondaryRgb, int accentRgb, LongSupplier tickClock) {
         primary = primaryRgb;
         secondary = secondaryRgb;
@@ -61,6 +81,7 @@ public final class QuantumFx {
         final float size;
         final float seed;
         final int tint;
+        int ghost;
         final boolean orbit;
         boolean splittable;
         float splitAt;
@@ -74,6 +95,7 @@ public final class QuantumFx {
             this.life = Math.max(2, life);
             this.size = size;
             this.tint = tint;
+            this.ghost = active != null ? active.accent() : accent;
             this.orbit = orbit;
             this.splittable = splittable;
             this.splitAt = 0.3f + RANDOM.nextFloat() * 0.4f;
@@ -141,6 +163,7 @@ public final class QuantumFx {
 
     private static int tint() {
         float r = RANDOM.nextFloat();
+        if (active != null) return r < 0.55f ? active.primary() : r < 0.88f ? active.secondary() : active.accent();
         return r < 0.55f ? primary : r < 0.88f ? secondary : accent;
     }
 
@@ -205,8 +228,10 @@ public final class QuantumFx {
                 int remaining = f.life - f.age;
                 int n = 2 + RANDOM.nextInt(2);
                 for (int i = 0; i < n; i++) {
-                    born.add(new Fragment(here, here.add(randomUnit(0.3)), f.p2.add(randomUnit(0.2)), f.p3,
-                            remaining + RANDOM.nextInt(4), f.size * 0.55f, f.tint, f.orbit, false));
+                    Fragment child = new Fragment(here, here.add(randomUnit(0.3)), f.p2.add(randomUnit(0.2)), f.p3,
+                            remaining + RANDOM.nextInt(4), f.size * 0.55f, f.tint, f.orbit, false);
+                    child.ghost = f.ghost;
+                    born.add(child);
                 }
                 it.remove();
             }
@@ -270,7 +295,7 @@ public final class QuantumFx {
             float ghostAlpha = alpha * (0.25f + 0.25f * hash(f.seed, phase, 5));
             crystal(vc, m, other, f.size * 0.8f, spin, shapeB, shapeA, argb(ghostAlpha, f.tint));
             if (hash(f.seed, phase, 6) < 0.5f) {
-                crystal(vc, m, g2, f.size * 0.6f, spin, shapeA, shapeA, argb(ghostAlpha * 0.6f, accent));
+                crystal(vc, m, g2, f.size * 0.6f, spin, shapeA, shapeA, argb(ghostAlpha * 0.6f, f.ghost));
             }
         }
     }

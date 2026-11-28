@@ -60,6 +60,12 @@ public final class IntraShaders {
         return dissolve != null ? dissolve : GameRenderer.getRendertypeEntityCutoutNoCullShader();
     }
 
+    /** The dissolve program itself, or null when the driver refused it. */
+    @Nullable
+    public static ShaderInstance dissolveOrNull() {
+        return dissolve;
+    }
+
     /** Space-time lens program (only drawn when {@link #lensReady}). */
     @Nullable
     public static ShaderInstance lens() { return lens; }

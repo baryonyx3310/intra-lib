@@ -33,9 +33,14 @@ float hash13(vec3 p) {
 }
 
 const float CELL = 0.3;
-const vec3 CYAN = vec3(0.20, 0.94, 1.00);
-const vec3 WHITE = vec3(0.81, 0.98, 1.00);
-const vec3 VIOLET = vec3(0.62, 0.42, 1.00);
+// Energy palette (per render type, see IntraRenderTypes.matterDissolve(texture, palette)); defaults keep the
+// original cyan / white / violet look.
+uniform vec3 EnergyA;
+uniform vec3 EnergyB;
+uniform vec3 EnergyC;
+#define CYAN EnergyA
+#define WHITE EnergyB
+#define VIOLET EnergyC
 
 void main() {
     vec4 tex = texture(Sampler0, texCoord0);
